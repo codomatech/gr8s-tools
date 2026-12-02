@@ -1,6 +1,6 @@
 {
   "name": "@codomatech/gr8s-tools",
-  "version": "0.0.37",
+  "version": "0.0.38",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
@@ -41,7 +41,8 @@
   "mode": "usage",
   "scripts": {
     "build": "parcel build",
-    "lint": "eslint src/main.js src/s3s-crawl-assistant.js"
+    "lint": "eslint src/main.js src/tar.js src/s3s-crawl-assistant.js",
+    "security": "bash scripts/security.sh"
   },
   "devDependencies": {
     "@clack/prompts": "^0.9.1",
@@ -50,6 +51,7 @@
     "chalk": "^5.6.2",
     "commander": "^12.1.0",
     "eslint": "^10.1.0",
+    "eslint-plugin-security": "^4.2.1",
     "events": "^3.3.0",
     "glob": "^13.0.6",
     "globals": "^15.15.0",
@@ -61,8 +63,6 @@
     "postmate": "^1.5.2",
     "process": "^0.11.10",
     "sleep-await": "^1.0.3",
-    "tar": "^7.5.13",
-    "tmp": "^0.2.5",
     "url": "^0.11.4"
   },
   "@parcel/resolver-default": {

@@ -30,3 +30,12 @@ prompts:
 
 The legacy `S3S_CLOUD_DOMAIN`, `S3S_CLOUD_API_KEY` and `S3S_API_ADDRESS` names
 still work as a fallback.
+
+## Development
+
+```sh
+pnpm install
+pnpm lint
+pnpm security   # dependency audit + ESLint security/SAST
+pnpm build
+```

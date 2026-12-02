@@ -4,11 +4,10 @@ import chalk from 'chalk'
 import { program } from 'commander'
 import { minify } from 'html-minifier-terser'
 import * as prompts from '@clack/prompts'
-import * as tar from 'tar'
 import * as $path from 'path'
-import * as tmp from 'tmp'
 import { glob } from 'glob'
 import { transformIndexHtml, isTransformed } from './gr8s-transform'
+import { buildTar } from './tar'
 
 function isValidDomain(domain) {
     const regex = /^(?![\d.]+)((?!-))(xn--)?[a-z0-9][a-z0-9-_]{0,61}[a-z0-9]{0,1}\.(xn--)?([a-z0-9._-]{1,61}|[a-z0-9-]{1,30})$/m
@@ -55,11 +54,18 @@ function prettyPrintDiff(diff) {
 }
 
 async function compressDirectory(dir, files) {
-    const f = tmp.fileSync({prefix: 'gr8s-dep-tar-'})
-    //console.debug(`created tmp file ${f.name}`)
-    await tar.create({cwd: dir, file: f.name, strict: true, portable: true, noPax: false}, files)
-    const fdata = fs.readFileSync(f.name, {encoding: 'base64'})
-    return fdata
+    const entries = []
+    for (const name of files) {
+        const filePath = $path.join(dir, name)
+        if (!fs.statSync(filePath).isFile()) {
+            continue
+        }
+        entries.push({
+            name: name.replace(/\\/g, '/'),
+            data: fs.readFileSync(filePath),
+        })
+    }
+    return Buffer.from(buildTar(entries)).toString('base64')
 }
 
 async function parseCommandLineOptions() {
@@ -225,9 +231,8 @@ export async function cmd(options) {
         // TODO how to run that from the browser?
         prompts.log.step('Deploying your frontend assets to gr8s cloud')
         const dir = $path.dirname(options.index)
-        let files = await glob(`${dir}/*`)
+        let files = await glob('**/*', {cwd: dir, dot: true, nodir: true})
         files = files
-            .map((f) => f.slice(dir.length + 1))
             // Never publish local backups (e.g. the raw index.html.bak).
             .filter((f) => !f.endsWith('.bak'))
         const fdata = await compressDirectory(dir, files)
